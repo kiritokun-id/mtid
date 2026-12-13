@@ -37,6 +37,7 @@ Requirements: Linux/macOS host (or WSL2) with **Docker + Docker Compose v2** and
 ```bash
 git clone this repo .git && cd mtid
 cp .env.example .env        # optional: change port / app name / DB names
+nano .env                 # change the sample passwords (CHANGE_ME_...)
 bash setup.sh               # generates random secrets, prepares folders, starts the stack
 ```
 Open **http://localhost:8080** and sign in as `admin` with the password printed by `setup.sh` (it is also stored in `.env`). You are asked to change it on first login.
