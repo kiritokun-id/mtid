@@ -108,6 +108,11 @@ Set `DEVELOPMENT=ENABLE` di `.env`, lalu `bash setup.sh` (atau `docker compose u
 ```
 Upgrade: timpa `nginx/html/` (atau pakai menu Development); skema bermigrasi otomatis pada request berikutnya.
 
+### 📸 Screenshots
+![Dashboard IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/dashboard.bmp)
+![Role IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/role.bmp)
+![Theme IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/darktheme.png)
+
 ## 🗺️ Roadmap
 Alert utilisasi subnet · sync terjadwal · ekspor CSV · pembatasan percobaan login · "ingat perangkat ini" · WebAuthn.
 
