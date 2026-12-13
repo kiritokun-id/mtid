@@ -37,6 +37,7 @@ Syarat: host Linux/macOS (atau WSL2) dengan **Docker + Docker Compose v2** dan `
 ```bash
 git clone this repo .git && cd mtid
 cp .env.example .env        # optional: change port / app name / DB names
+nano .env                 # change the sample passwords (CHANGE_ME_...)
 bash setup.sh               # generates random secrets, prepares folders, starts the stack
 ```
 Buka **http://localhost:8080** dan login sebagai `admin` dengan password yang ditampilkan `setup.sh` (juga tersimpan di `.env`). Anda diminta menggantinya saat login pertama.
