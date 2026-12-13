@@ -35,9 +35,9 @@ flowchart LR
 Syarat: host Linux/macOS (atau WSL2) dengan **Docker + Docker Compose v2** dan `bash`.
 
 ```bash
-git clone https://github.com/<user-anda>/ipam.git && cd ipam
-cp .env.example .env        # opsional: ubah port / nama aplikasi / nama DB
-bash setup.sh               # membuat rahasia acak, menyiapkan folder, menjalankan stack
+git clone this repo .git && cd mtid
+cp .env.example .env        # optional: change port / app name / DB names
+bash setup.sh               # generates random secrets, prepares folders, starts the stack
 ```
 Buka **http://localhost:8080** dan login sebagai `admin` dengan password yang ditampilkan `setup.sh` (juga tersimpan di `.env`). Anda diminta menggantinya saat login pertama.
 
