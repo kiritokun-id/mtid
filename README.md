@@ -108,6 +108,11 @@ Set `DEVELOPMENT=ENABLE` in `.env`, then `bash setup.sh` (or `docker compose up 
 ```
 Upgrading: overwrite `nginx/html/` (or use the Development menu); the schema migrates automatically on the next request.
 
+### 📸 Screenshots
+![Dashboard IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/dashboard.bmp)
+![Role IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/role.bmp)
+![Theme IPAM](https://github.com/kiritokun-id/idmt-ip-address-management-tools/blob/main/darktheme.png)
+
 ## 🗺️ Roadmap
 Subnet utilisation alerts · scheduled sync · CSV export · login rate limiting · "remember this device" · WebAuthn.
 
