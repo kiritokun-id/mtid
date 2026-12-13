@@ -1,0 +1,13 @@
+# rahasia & data runtime — JANGAN di-commit
+.env
+.env.tmp
+mariadb/data/*
+mariadb/logs/*
+php/logs/*
+nginx/logs/*
+!mariadb/data/.gitkeep
+!mariadb/logs/.gitkeep
+!php/logs/.gitkeep
+!nginx/logs/.gitkeep
+*.zip
+.DS_Store
