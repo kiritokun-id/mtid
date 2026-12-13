@@ -35,7 +35,7 @@ flowchart LR
 Requirements: Linux/macOS host (or WSL2) with **Docker + Docker Compose v2** and `bash`.
 
 ```bash
-git clone https://github.com/<your-user>/ipam.git && cd ipam
+git clone this repo .git && cd mtid
 cp .env.example .env        # optional: change port / app name / DB names
 bash setup.sh               # generates random secrets, prepares folders, starts the stack
 ```
