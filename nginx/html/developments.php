@@ -136,10 +136,18 @@ if(!empty($_SESSION['dep'])){$pkg=sys_get_temp_dir().'/ipam_pkg_'.$_SESSION['dep
  if($prev===null)unset($_SESSION['dep']);}
 $bks=glob(DEP_BK.'/*.zip')?:[];rsort($bks);$tfa=tfa_on($me['id']);
 head('Development');?>
-<style>.bkrow{display:flex;gap:8px;justify-content:flex-end;align-items:flex-start;flex-wrap:wrap}.bkrow>*{margin:0}
-.bkrow summary,.bkrow>form>button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:36px;padding:0 16px;line-height:1;font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--bd);cursor:pointer;list-style:none;white-space:nowrap;margin:0}
-.bkrow summary{background:var(--card);color:var(--tx)}.bkrow summary::-webkit-details-marker{display:none}
-.bkrow>form>button.danger{background:#ff4d6d;color:#fff;border-color:#ff4d6d}</style>
+<style>/* === Baris tombol aksi tabel: Rollback | Download | Delete === */
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.acts form{display:block;margin:0;padding:0}
+.acts .abtn{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  height:38px;min-width:92px;padding:0 16px;margin:0;border:1px solid var(--bd,#d9ddf3);border-radius:12px;
+  background:var(--card,#fff);color:var(--tx,#1b1d3a);font:inherit;font-size:13px;font-weight:600;line-height:1;
+  text-decoration:none;white-space:nowrap;cursor:pointer;vertical-align:middle}
+.acts .abtn:hover{filter:brightness(.97)}
+.acts .abtn.danger{background:#ff4d6d;border-color:#ff4d6d;color:#fff}
+.acts .abtn[disabled]{opacity:.45;cursor:not-allowed}
+td.acts-cell{vertical-align:middle;white-space:nowrap}
+@media(max-width:820px){.acts{flex-wrap:wrap}.acts .abtn{flex:1}.rt td.acts-cell{justify-content:flex-end}.rt td.acts-cell::before{content:none}}</style>
 <h2>🛠️ Development</h2><p class="mut">Unggah update source tanpa scp/ssh, serta backup &amp; rollback source code + database.</p>
 <?php if(!is_writable(__DIR__)):?><div class="msg er">Folder aplikasi tidak bisa ditulis oleh PHP. Jalankan di host: <code>chown -R 82:82 nginx/html</code> (atau <code>chmod -R a+rwX nginx/html</code>).</div><?php endif;?>
 <?php if($D&&!$prev):?><div class="card"><h3>⬆️ Unggah Update</h3><form method="post" enctype="multipart/form-data"><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="upload">
@@ -162,10 +170,27 @@ head('Development');?>
 <p class="mut">Tombol Backup menyimpan <b>seluruh source code dan database</b> menjadi satu file .zip (10 terakhir disimpan). File ini bisa diunduh, lalu diunggah kembali lewat <b>⬆️ Unggah Update</b> untuk dipulihkan. Setiap pemulihan otomatis membuat snapshot pengaman terlebih dulu.</p>
 <?php if(!$bks):?><p class="mut">Belum ada backup.</p><?php else:?>
 <table><thead><tr><th>Backup</th><th>Jenis</th><th>Waktu</th><th>Ukuran</th><th></th></tr></thead><tbody><?php foreach($bks as $b):$bn=basename($b);$m=bk_manifest($b);$jn=$m?($m['label']==='pre-restore'?'Lengkap · sebelum pemulihan':'Lengkap · manual'):'Source saja (format lama)';?><tr><td><code><?=h($bn)?></code></td><td><?=h($jn)?><?=$m?'<br><small class="mut">'.(int)$m['files'].' file · '.array_sum($m['tables']).' baris DB</small>':''?></td><td class="nw"><?=date('d-m-Y H:i:s',filemtime($b))?></td><td class="nw"><?=fsz(filesize($b))?></td>
-<td class="act"><?php if($D):?><div class="bkrow">
-<details class="d" style="margin:0"><summary>Rollback</summary><form method="post" style="display:grid;gap:6px;min-width:230px" onsubmit="return confirm('Pulihkan dari backup ini? Snapshot pengaman dibuat otomatis.')"><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="restore"><input type="hidden" name="bk" value="<?=h($bn)?>"><?php bk_opts($m);?>
-<input type="password" name="cur" placeholder="password" required autocomplete="current-password"><?php if($tfa):?><input name="code" placeholder="kode 2FA" inputmode="numeric" required><?php endif;?><button>Rollback</button></form></details>
-<?php if($m):?><details class="d" style="margin:0"><summary>Download</summary><form method="post" style="display:grid;gap:6px;min-width:200px"><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="dl"><input type="hidden" name="bk" value="<?=h($bn)?>">
-<input type="password" name="cur" placeholder="password" required autocomplete="current-password"><?php if($tfa):?><input name="code" placeholder="kode 2FA" inputmode="numeric" required><?php endif;?><button>Download</button></form></details><?php endif;?>
-<form method="post" onsubmit="return confirm('Hapus backup <?=h($bn)?>?')"><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="delbk"><input type="hidden" name="bk" value="<?=h($bn)?>"><button class="danger">Delete</button></form></div><?php endif;?></td></tr><?php endforeach;?></tbody></table><?php endif;?>
+<td class="acts-cell"><?php if($D):?><div class="acts">
+<button type="button" class="abtn" onclick="openRb('<?=h($bn)?>',<?=$m?'false':'true'?>)">Rollback</button>
+<?php if($m):?><button type="button" class="abtn" onclick="openDl('<?=h($bn)?>')">Download</button><?php else:?><button type="button" class="abtn" disabled title="Backup format lama tidak bisa diunduh">Download</button><?php endif;?>
+<form method="post" onsubmit="return confirm('Hapus backup ini?')"><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="delbk"><input type="hidden" name="bk" value="<?=h($bn)?>"><button class="abtn danger">Delete</button></form>
+</div><?php endif;?></td></tr><?php endforeach;?></tbody></table><?php endif;?>
+<?php if($D&&$bks):?>
+<dialog id="drb"><form method="post" id="frb"><h3>Rollback</h3><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="restore"><input type="hidden" name="bk" id="rbk">
+<p class="mut">Backup: <code id="rbn"></code></p>
+<label class="ck"><input type="checkbox" name="src" value="1" id="rbs" checked>Pulihkan source code</label>
+<label class="ck" id="rbdl"><input type="checkbox" name="db" value="1" id="rbd" checked>Pulihkan database <small class="mut">(data saat ini DIGANTI isi backup)</small></label>
+<small class="mut" id="rbl" hidden>Backup lama: hanya source code.</small>
+<label>Konfirmasi password Anda</label><input type="password" name="cur" required autocomplete="current-password"><?php if($tfa):?><label>Kode 2FA</label><input name="code" inputmode="numeric" required autocomplete="one-time-code"><?php endif;?>
+<div class="row" style="margin-top:18px;justify-content:flex-end"><button type="button" class="btn" onclick="drb.close()">Batal</button><button>Rollback</button></div></form></dialog>
+<dialog id="ddl"><form method="post"><h3>Download</h3><input type="hidden" name="t" value="<?=csrf()?>"><input type="hidden" name="do" value="dl"><input type="hidden" name="bk" id="dbk">
+<p class="mut">Backup: <code id="dbn"></code></p><small class="mut">Berisi hash password &amp; data sensitif — simpan dengan aman.</small>
+<label>Konfirmasi password Anda</label><input type="password" name="cur" required autocomplete="current-password"><?php if($tfa):?><label>Kode 2FA</label><input name="code" inputmode="numeric" required autocomplete="one-time-code"><?php endif;?>
+<div class="row" style="margin-top:18px;justify-content:flex-end"><button type="button" class="btn" onclick="ddl.close()">Batal</button><button>Download</button></div></form></dialog>
+<script>const drb=document.getElementById('drb'),ddl=document.getElementById('ddl');[drb,ddl].forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+function openRb(n,legacy){rbk.value=n;rbn.textContent=n;rbs.checked=true;rbd.checked=!legacy;rbdl.hidden=legacy;rbl.hidden=!legacy;drb.showModal()}
+function openDl(n){dbk.value=n;dbn.textContent=n;ddl.showModal()}
+document.getElementById('frb').onsubmit=e=>{const p=[];if(rbs.checked)p.push('source');if(!rbdl.hidden&&rbd.checked)p.push('database');if(!p.length){alert('Pilih minimal satu: source code atau database');return false}
+ return confirm('Rollback '+p.join(' + ')+' ke backup ini? Perubahan setelahnya akan hilang (snapshot pengaman dibuat otomatis).')}</script>
+<?php endif;?>
 <small class="mut">Disimpan di <code><?=h(DEP_BK)?></code> (di luar web root). Berisi hash password &amp; data sensitif — simpan file unduhan dengan aman.</small></div><?php foot();
